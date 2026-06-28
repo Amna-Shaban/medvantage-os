@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedVantage OS - Enterprise Smart Hospital Suite</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --bg-dark: #2c3e50;
+            --bg-light: #f8f9fa;
+            --text-dark: #333;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-dark);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            padding: 10px 25px 25px 25px;
+            font-size: 22px;
+            font-weight: bold;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 20px;
+            color: #ecf0f1;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background 0.2s;
+            font-size: 15px;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: #34495e;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Main Workspace */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .page-view {
+            display: none; 
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        /* Analytics KPI Blocks */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border-top: 4px solid var(--primary);
+        }
+
+        .stat-card.alert-card { border-top-color: var(--danger); }
+        .stat-card.success-card { border-top-color: var(--success); }
+
+        .stat-number { font-size: 28px; font-weight: bold; margin: 5px 0; color: #2c3e50; }
+        .stat-label { font-size: 13px; color: #7f8c8d; text-transform: uppercase; }
+
+        /* Standard Card Layout */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            max-width: 700px;
+        }
+
+        h2 { margin-top: 0; color: #2c3e50; }
+        
+        textarea, input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .vitals-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Symptom Tag Chips */
+        .chip-container {
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+        .chip {
+            display: inline-block;
+            background: #e1e8ed;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-right: 5px;
+            margin-top: 5px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .chip:hover {
+            background: #d4dee5;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        button:hover { background-color: var(--primary-dark); }
+
+        .result-box { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; }
+        .priority-1 { background-color: #fde8e8; border-left: 5px solid var(--danger); color: #c0392b; }
+        .priority-2 { background-color: #fef9e7; border-left: 5px solid var(--warning); color: #d35400; }
+        .priority-3 { background-color: #eaf2f8; border-left: 5px solid var(--primary); color: #2980b9; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; font-weight: 600; color: #2c3e50; }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-danger { background-color: #fde8e8; color: var(--danger); }
+        .badge-warning { background-color: #fef9e7; color: var(--warning); }
+        .badge-success { background-color: #e8f8f5; color: var(--success); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">🏥 MedVantage OS</div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active" onclick="switchPage('analytics-page', this)">📊 Systems Analytics</li>
+            <li class="sidebar-item" onclick="switchPage('triage-page', this)">📋 AI Symptom Triage</li>
+            <li class="sidebar-item" onclick="switchPage('booking-page', this)">📅 Book Appointment</li>
+            <li class="sidebar-item" onclick="switchPage('emergency-page', this)">🚨 Red-Alert Emergency Board</li>
+            <li class="sidebar-item" onclick="switchPage('dashboard-page', this)">🗂️ Master Patient Ledger</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="analytics-page" class="page-view active">
+            <h2>Hospital Command Analytics</h2>
+            <p>Live execution summaries updated from core server memory arrays:</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Logs Filed</div>
+                    <div id="statTotal" class="stat-number">0</div>
+                </div>
+                <div class="stat-card alert-card">
+                    <div class="stat-label">Critical Red Alerts</div>
+                    <div id="statCritical" class="stat-number">0</div>
+                </div>
+                <div class="stat-card success-card">
+                    <div class="stat-label">System Active Gateways</div>
+                    <div class="stat-number">2 / 2</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="triage-page" class="page-view">
+            <div class="card">
+                <h2>AI Patient Triage Assessment</h2>
+                <p>Select a quick-preset scenario or type custom logs below:</p>
+                
+                <div class="chip-container">
+                    <span class="chip" onclick="applyPreset('Chest pain and difficulty breathing', 140, 98.6)">💥 Chest Pain (Tier 1)</span>
+                    <span class="chip" onclick="applyPreset('High fever and intense body chills', 95, 103.5)">🔥 High Fever (Tier 2)</span>
+                    <span class="chip" onclick="applyPreset('Mild skin rash and itching on arm', 72, 98.4)">🟢 Mild Rash (Tier 3)</span>
+                </div>
+
+                <textarea id="symptomInput" placeholder="Describe symptoms..."></textarea>
+                
+                <div class="vitals-row">
+                    <div>
+                        <label>Heart Rate (BPM):</label>
+                        <input type="number" id="heartRate" value="80">
+                    </div>
+                    <div>
+                        <label>Temperature (°F):</label>
+                        <input type="number" step="0.1" id="temperature" value="98.6">
+                    </div>
+                </div>
+
+                <button onclick="runTriage()">Execute AI Assessment</button>
+
+                <div id="result" class="result-box">
+                    <h3 id="deptText">Department: </h3>
+                    <p id="priorityText">Urgency Level: </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="booking-page" class="page-view">
+            <div class="card">
+                <h2>Schedule Secure Appointment</h2>
+                
+                <label>Patient ID Reference Key:</label>
+                <input type="text" id="patientId" placeholder="e.g., PT-1092">
+
+                <label>Target Clinical Specialist:</label>
+                <select id="doctorId">
+                    <option value="Dr. Sarah Jenkins (Cardiology)">Dr. Sarah Jenkins (Cardiology)</option>
+                    <option value="Dr. Alan Ruck (Pediatrics)">Dr. Alan Ruck (Pediatrics)</option>
+                    <option value="Dr. Maria Cole (Orthopedics)">Dr. Maria Cole (Orthopedics)</option>
+                </select>
+
+                <label>Preferred Time Block:</label>
+                <select id="slotTime">
+                    <option value="09:00 AM">09:00 AM</option>
+                    <option value="10:30 AM">10:30 AM</option>
+                    <option value="02:00 PM">02:00 PM</option>
+                </select>
+
+                <label>Computed Triage Level Allocation:</label>
+                <select id="assignedPriority">
+                    <option value="3">Tier 3 (Routine Assessment)</option>
+                    <option value="2">Tier 2 (Urgent Care Unit)</option>
+                    <option value="1">Tier 1 (Immediate Red Alert Critical)</option>
+                </select>
+
+                <button onclick="reserveSlot()">Commit to Secure Storage</button>
+            </div>
+        </div>
+
+        <div id="emergency-page" class="page-view">
+            <h2 style="color: var(--danger);">🚨 Red-Alert Emergency Command Board</h2>
+            <p>High-priority isolation panel capturing exclusively Critical Tier 1 status streams:</p>
+            <table>
+                <thead>
+                    <tr style="background-color: #fdf2f2;">
+                        <th>Patient ID</th>
+                        <th>Target Department</th>
+                        <th>Live Ward Allocation Status</th>
+                    </tr>
+                </thead>
+                <tbody id="emergencyTableBody">
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #888; padding: 30px;">Clear. No critical alerts reported in current batch window.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="dashboard-page" class="page-view">
+            <h2>Live Queue & Master Registry Ledger</h2>
+            <p>Comprehensive transaction registry reflecting persistent session scheduling:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Assigned Specialist</th>
+                        <th>Scheduled Block</th>
+                        <th>Priority Rating Status</th>
+                    </tr>
+                </thead>
+                <tbody id="queueTableBody">
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #888; padding: 30px;">No appointments logged in current memory window.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let totalAppointmentsCount = 0;
+        let criticalAlertsCount = 0;
+
+        function switchPage(pageId, element) {
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function applyPreset(text, hr, temp) {
+            document.getElementById('symptomInput').value = text;
+            document.getElementById('heartRate').value = hr;
+            document.getElementById('temperature').value = temp;
+        }
+
+        async function runTriage() {
+            const text = document.getElementById('symptomInput').value;
+            const hr = parseInt(document.getElementById('heartRate').value);
+            const temp = parseFloat(document.getElementById('temperature').value);
+
+            if (!text) return alert("Please specify symptoms.");
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/triage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symptom_text: text, heart_rate: hr, temperature: temp })
+                });
+                const data = await response.json();
+                
+                const resultBox = document.getElementById('result');
+                resultBox.className = `result-box priority-${data.priority_level}`;
+                resultBox.style.display = 'block';
+                
+                document.getElementById('deptText').innerText = `🏢 Assigned to: ${data.assigned_department}`;
+                document.getElementById('priorityText').innerText = `⚠️ Urgency Level: Tier ${data.priority_level}`;
+                
+                document.getElementById('assignedPriority').value = data.priority_level;
+            } catch (error) {
+                alert("Backend pipeline communication broken.");
+            }
+        }
+
+        async function reserveSlot() {
+            const pId = document.getElementById('patientId').value.trim();
+            const dId = document.getElementById('doctorId').value;
+            const sTime = document.getElementById('slotTime').value;
+            const priorityVal = parseInt(document.getElementById('assignedPriority').value);
+
+            if (!pId) return alert("Specify Patient Reference Key.");
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patient_id: pId, doctor_id: dId, slot_time: sTime })
+                });
+                
+                const data = await response.json();
+
+                if (data.success === true) {
+                    alert(data.message);
+                    
+                    totalAppointmentsCount++;
+                    document.getElementById('statTotal').innerText = totalAppointmentsCount;
+
+                    if (priorityVal === 1) {
+                        criticalAlertsCount++;
+                        document.getElementById('statCritical').innerText = criticalAlertsCount;
+                        pushToEmergencyBoard(pId, dId);
+                    }
+
+                    pushToMasterLedger(pId, dId, sTime, priorityVal);
+                } else {
+                    alert("Alert from System: " + data.error);
+                }
+            } catch (error) {
+                alert("Network communication anomaly.");
+            }
+        }
+
+        function pushToMasterLedger(pId, dId, sTime, priority) {
+            const tableBody = document.getElementById('queueTableBody');
+            if (tableBody.children.length === 1 && tableBody.children[0].cells.length === 1) {
+                tableBody.innerHTML = '';
+            }
+
+            let badgeClass = 'badge-success';
+            let priorityLabel = 'Tier 3 (Routine)';
+            if (priority === 1) { badgeClass = 'badge-danger'; priorityLabel = 'Tier 1 (Critical)'; }
+            if (priority === 2) { badgeClass = 'badge-warning'; priorityLabel = 'Tier 2 (Urgent)'; }
+
+            const newRow = `
+                <tr>
+                    <td><strong>${pId}</strong></td>
+                    <td>${dId}</td>
+                    <td>${sTime}</td>
+                    <td><span class="badge ${badgeClass}">${priorityLabel}</span></td>
+                </tr>
+            `;
+            tableBody.innerHTML += newRow;
+        }
+
+        function pushToEmergencyBoard(pId, dId) {
+            const tableBody = document.getElementById('emergencyTableBody');
+            if (tableBody.children.length === 1 && tableBody.children[0].cells.length === 1) {
+                tableBody.innerHTML = '';
+            }
+
+            const newRow = `
+                <tr style="background-color: #fff5f5;">
+                    <td><strong style="color: var(--danger);">${pId}</strong></td>
+                    <td>Emergency ICU Trauma Care</td>
+                    <td><span class="badge badge-danger">IMMEDIATE DISPATCH 🚨</span></td>
+                </tr>
+            `;
+            tableBody.innerHTML += newRow;
+        }
+    </script>
+</body>
+</html>
